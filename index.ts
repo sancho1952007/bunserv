@@ -109,7 +109,8 @@ if (values.help) {
 
 if (values.spa) {
     if (!(await Bun.file(join(root_dir, 'index.html')).exists())) {
-        log('[LOG] Single Page Application cannot be enabled!');
+        log('[LOG] Cannot enable Single Page Application because index.html is not present!');
+        process.exit(2);
     }
 
     spa = true;
