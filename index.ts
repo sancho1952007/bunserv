@@ -23,6 +23,9 @@ let hostname: string = '0.0.0.0';
 // Stores the log writer
 let logWriter: WriteStream;
 
+// Single page application variable
+let spa = false;
+
 const { values } = parseArgs({
     args: Bun.argv,
     options: {
@@ -50,6 +53,9 @@ const { values } = parseArgs({
         },
         hostname: {
             type: "string"
+        },
+        spa: {
+            type: "boolean"
         }
     },
     strict: false
@@ -92,12 +98,22 @@ if (values.help) {
         { parameter: '--dir', usage: 'Directory you want to serve', default: 'Current Directory' },
         { parameter: '--port <number>', usage: 'Use a specific port', default: '8080' },
         { parameter: '--hostname <string>', usage: 'Use a specific hostname', default: '0.0.0.0' },
+        { parameter: '--spa', usage: 'Enable Single Page Application mode', default: 'Not Enabled' },
         { parameter: '--cache', usage: 'Cache request contents', default: 'Not Enabled' },
         { parameter: '--logreq', usage: 'Log all requests', default: 'Not Enabled' },
         { parameter: '--savelog', usage: 'Save the logs', default: 'Not Enabled' },
-        { parameter: '--logfile', usage: 'The path of the logfile', default: '(Parent directory where server is started)/bunserve-logs.txt' }
+        { parameter: '--logfile', usage: 'The path of the logfile', default: '(Parent directory where server is started)/bunserve-logs.txt' },
     ]);
     process.exit(0);
+}
+
+if (values.spa) {
+    if (!(await Bun.file(join(root_dir, 'index.html')).exists())) {
+        log('[LOG] Single Page Application cannot be enabled!');
+    }
+
+    spa = true;
+    log('[LOG] Single Page Application mode enabled!');
 }
 
 if (values.logreq) {
@@ -202,6 +218,13 @@ serve({
                         return res;
                     }
                 } catch (e) { }
+
+                if (spa) {
+                    return new Response(Bun.file(join(root_dir, 'index.html')), {
+                        status: 200,
+                        headers: { 'Content-Type': 'text/html' }
+                    });
+                }
 
                 return new Response('<p>Not Found!</p>', {
                     status: 404,

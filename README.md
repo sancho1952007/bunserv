@@ -56,6 +56,7 @@ bunserv --cache --logreq --savelog
 | `--dir` | Directory you want to serve | Current Directory |
 | `--port <number>` | Use a specific port | `8080` |
 | `--hostname <string>` | Use a specific hostname | `0.0.0.0` |
+| `--spa` | Enable Single Page Application mode | Disabled|
 | `--cache` | Enable in-memory caching | Disabled |
 | `--logreq` | Log all incoming requests | Disabled |
 | `--savelog` | Save logs to a file | Disabled |
